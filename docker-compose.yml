@@ -1,3 +1,9 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
 #  ngrok:
 #    image: ngrok/ngrok:latest
@@ -24,10 +30,16 @@ services:
       context: .
 #    expose:
 #      - "8000"
-    ports:
-      - "8000:8000"
+#    ports:
+#      - "8000:8000"
     command: scripts/web/startup.sh -m -l
-    restart: on-failure
+    # on-failure does not restart a cleanly stopped container: after the 2026-12-06 host reboot the bot stayed down 9 days.
+    restart: unless-stopped
+    logging: *default-logging
+    # Shared host: the bot uses ~110 MB.
+    mem_limit: 384m
+    environment:
+      MALLOC_ARENA_MAX: "2"
     env_file:
       - ./conf/.env
     volumes:
